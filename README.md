@@ -47,7 +47,7 @@ To extended ACL-er på R1, begge inbound på sitt eget sub-interface (nær kilde
 **Designvalg:** ping (ICMP) til S1 er ikke tillatt, verken fra IoT eller kontor (Zero Trust: minst mulig tilgang).
 
 **Kostnad i funksjonalitet:**
-- Feilsøking: ping og traceroute fungerer ikke mot S1 eller gatewayen. Gatewayen svarer «Destination host unreachable», så ACL-blokkering kan skilles fra tidsavbrudd, men man kan ikke sjekke om brokeren er oppe.
+- Feilsøking: ping fungerer ikke mot S1 eller gatewayen. Gatewayen svarer «Destination host unreachable», så ACL-blokkering kan skilles fra tidsavbrudd, men man kan ikke sjekke om brokeren er oppe.
 - Data hentes kun via brokeren. Faller brokeren ut, mister ansatte tilgang.
 - Ny eller utskiftet IoT-enhet må få IP i VLAN 20-subnettet for å slippe gjennom ACL-en.
 
