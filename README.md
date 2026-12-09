@@ -25,7 +25,7 @@ Gateway er den siste brukbare adressen i hvert subnett (ruterens sub-interface).
 - `pingPC3.png`, `pingS1.png`, `pingGateway10.png`: baseline-tester før ACL
 
 **M3 (MQTT)**
-- `zero-trust-iot-lab-m3-mqtt.pkt`: Packet Tracer-lab med MQTT-broker (S1) og klienter (PC3 publiserer, PC1 abonnerer)
+- `zero-trust-iot-lab-m3-mqtt.pkt`: Endelig Packet Tracer-lab. Bygger på M4 (inkluderer ACL-ene) og legger til MQTT-broker (S1) og klienter (PC3 publiserer, PC1 abonnerer)
 - `m3-*.png`: Simulation Mode, Event Log og `show access-lists` med treff på port 1883
 
 **M4 (ACL)**
@@ -60,7 +60,7 @@ To extended ACL-er på R1, begge inbound på sitt eget sub-interface (nær kilde
 **MQTT-observasjoner:**
 - Brukernavn og passord sendes i klartekst i CONNECT-meldingen (synlig i klientens Event Log). Segmentering styrer hvem som når brokeren, men beskytter ikke innholdet. Derfor trengs TLS (MQTTS, 8883) i tillegg.
 - I Simulation Mode viser PDU-en TCP dst-port 1883 og TTL 127 (via R1), men ikke selve MQTT-innholdet.
-- Etter at MAC-tabellen er nullstilt flommer switchen ukjent unicast ut i VLAN-et (PC5 og PC2 mottar og forkaster pakken). ACL-ene på R1 stopper ikke dette, siden trafikken ikke går via ruteren. Port Security er det aktuelle tiltaket på lag 2.
+- Etter at MAC-tabellen er nullstilt flommer switchen ukjent unicast ut i VLAN-et (PC5 og PC2 mottar og forkaster pakken). Dette skjer på lag 2 i SW1, så ACL-ene på R1 ser det ikke. Port Security er det aktuelle tiltaket på lag 2 (forklart som teori, ikke implementert i labben).
 - Brokerens brukerliste i Packet Tracer overlever ikke alltid at filen åpnes på nytt, så `admin` / `admin` må legges inn på nytt.
 
 ## Testmatrise: etter ACL og MQTT (M3/M4)
