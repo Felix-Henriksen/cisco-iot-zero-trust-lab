@@ -24,15 +24,15 @@ Gateway er den siste brukbare adressen i hvert subnett (ruterens sub-interface).
 - `sw1-vlan-brief.txt`: VLAN-oversikt
 - `pingPC3.png`, `pingS1.png`, `pingGateway10.png`: baseline-tester før ACL
 
+**M3 (MQTT)**
+- `zero-trust-iot-lab-m3-mqtt.pkt`: Packet Tracer-lab med MQTT-broker (S1) og klienter (PC3 publiserer, PC1 abonnerer)
+- `m3-*.png`: Simulation Mode, Event Log og `show access-lists` med treff på port 1883
+
 **M4 (ACL)**
 - `zero-trust-iot-lab-m4-acl.pkt`: Packet Tracer-lab etter ACL
 - `r1-running-config-m4-acl.txt`: konfigurasjon (SW1 er uendret siden M2)
 - `m4-ping-*.png`: tester etter ACL
 - `m4-show-access-lists.png`: treff-tellere som viser at ACL-ene stopper trafikk
-
-**M3 (MQTT)**
-- `zero-trust-iot-lab-m3-mqtt.pkt`: Packet Tracer-lab med MQTT-broker (S1) og klienter (PC3 publiserer, PC1 abonnerer)
-- `m3-*.png`: Simulation Mode, Event Log og `show access-lists` med treff på port 1883
 
 ## Testmatrise: baseline før ACL (M2)
 
@@ -57,7 +57,13 @@ To extended ACL-er på R1, begge inbound på sitt eget sub-interface (nær kilde
 
 **Begrensninger:** trafikk innenfor samme VLAN går via switchen og filtreres ikke av ACL-ene. ACL-er er stateless, så svar på trafikk som starter i DMZ stoppes av ACL-ene på VLAN 10 og 20. MQTT på 1883 er i klartekst, og i produksjon bør MQTTS (8883) brukes i tillegg.
 
-## Testmatrise: etter ACL (M4)
+**MQTT-observasjoner:**
+- Brukernavn og passord sendes i klartekst i CONNECT-meldingen (synlig i klientens Event Log). Segmentering styrer hvem som når brokeren, men beskytter ikke innholdet. Derfor trengs TLS (MQTTS, 8883) i tillegg.
+- I Simulation Mode viser PDU-en TCP dst-port 1883 og TTL 127 (via R1), men ikke selve MQTT-innholdet.
+- Etter at MAC-tabellen er nullstilt flommer switchen ukjent unicast ut i VLAN-et (PC5 og PC2 mottar og forkaster pakken). ACL-ene på R1 stopper ikke dette, siden trafikken ikke går via ruteren. Port Security er det aktuelle tiltaket på lag 2.
+- Brokerens brukerliste i Packet Tracer overlever ikke alltid at filen åpnes på nytt, så `admin` / `admin` må legges inn på nytt.
+
+## Testmatrise: etter ACL og MQTT (M3/M4)
 
 | Kilde | Mål | Tjeneste | Forventet | Faktisk | Kommentar |
 |---|---|---|---|---|---|
