@@ -30,3 +30,18 @@ Gateway er den siste brukbare adressen i hvert subnett (ruterens sub-interface).
 | PC1 (VLAN 10) | Gateway 192.168.100.190 | ICMP | OK (ingen ACL) | OK | Baseline |
 | PC1 (VLAN 10) | PC3 (VLAN 20) | ICMP | OK (ingen ACL) | OK | Baseline, TTL=127 via R1 |
 | PC1 (VLAN 10) | S1 (VLAN 30) | ICMP | OK (ingen ACL) | OK | Baseline, TTL=127 via R1 |
+
+## Testmatrise: etter ACL (M4)
+
+| Kilde | Mål | Tjeneste | Forventet | Faktisk | Kommentar |
+|---|---|---|---|---|---|
+| PC3 (IoT) | PC1 (kontor) | ICMP | Blokkert | Blokkert | Gateway svarer «Destination host unreachable» |
+| PC3 (IoT) | S1 (DMZ) | ICMP | Blokkert | Blokkert | Kun TCP 1883 er tillatt |
+| PC1 (kontor) | PC3 (IoT) | ICMP | Blokkert | Blokkert | Ansatte når ikke IoT direkte |
+| PC1 (kontor) | S1 (DMZ) | ICMP | Blokkert | Blokkert | Ping stengt. Kostnad: feilsøking |
+| PC1 (kontor) | Gateway 192.168.100.190 | ICMP | Blokkert | Blokkert | Ping til egen gateway er stengt |
+| PC3 (IoT) | Gateway 192.168.100.126 | ICMP | Blokkert | Blokkert | Samme, enheter kan ikke teste egen gateway |
+| PC5 (DMZ) | PC1 (kontor) | ICMP | Blokkert (svaret stoppes) | Blokkert (tidsavbrudd) | Stateless ACL: forespørselen kommer fram, svaret stoppes av KONTOR_IN. Gir tidsavbrudd, ikke «unreachable» |
+| PC3 (IoT) | PC4 (IoT) | ICMP | OK | OK | TTL=128 (ikke 127): trafikken går via switchen og ikke via ruteren, så ACL-ene ser den ikke |
+| PC3 (IoT) | S1 (DMZ) | TCP 1883 (MQTT) | Tillat | Ikke testet | Krever kjørende MQTT-broker på S1 |
+| PC1 (kontor) | S1 (DMZ) | TCP 1883 (MQTT) | Tillat | Ikke testet | Krever kjørende MQTT-broker på S1 |
