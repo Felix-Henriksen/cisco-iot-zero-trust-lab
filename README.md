@@ -30,13 +30,28 @@ Gateway er den siste brukbare adressen i hvert subnett (ruterens sub-interface).
 - `m4-ping-*.png`: tester etter ACL
 - `m4-show-access-lists.png`: treff-tellere som viser at ACL-ene stopper trafikk
 
-## Testmatrise
+## Testmatrise: baseline før ACL (M2)
 
 | Kilde | Mål | Tjeneste | Forventet | Faktisk | Kommentar |
 |---|---|---|---|---|---|
 | PC1 (VLAN 10) | Gateway 192.168.100.190 | ICMP | OK (ingen ACL) | OK | Baseline |
 | PC1 (VLAN 10) | PC3 (VLAN 20) | ICMP | OK (ingen ACL) | OK | Baseline, TTL=127 via R1 |
 | PC1 (VLAN 10) | S1 (VLAN 30) | ICMP | OK (ingen ACL) | OK | Baseline, TTL=127 via R1 |
+
+## ACL-design
+
+To extended ACL-er på R1, begge inbound på sitt eget sub-interface (nær kilden):
+- `IoT_IN` på `g0/1.20`: IoT får kun sende TCP 1883 (MQTT) til brokeren S1. Alt annet nektes.
+- `KONTOR_IN` på `g0/1.10`: ansatte får kun nå S1 på TCP 1883. Alt annet nektes.
+
+**Designvalg:** ping (ICMP) til S1 er ikke tillatt, verken fra IoT eller kontor (Zero Trust: minst mulig tilgang).
+
+**Kostnad i funksjonalitet:**
+- Feilsøking: ping og traceroute fungerer ikke mot S1 eller gatewayen. Gatewayen svarer «Destination host unreachable», så ACL-blokkering kan skilles fra tidsavbrudd, men man kan ikke sjekke om brokeren er oppe.
+- Data hentes kun via brokeren. Faller brokeren ut, mister ansatte tilgang.
+- Ny eller utskiftet IoT-enhet må få IP i VLAN 20-subnettet for å slippe gjennom ACL-en.
+
+**Begrensninger:** trafikk innenfor samme VLAN går via switchen og filtreres ikke av ACL-ene. ACL-er er stateless, så svar på trafikk som starter i DMZ stoppes av ACL-ene på VLAN 10 og 20. MQTT på 1883 er i klartekst, og i produksjon bør MQTTS (8883) brukes i tillegg.
 
 ## Testmatrise: etter ACL (M4)
 
