@@ -18,10 +18,17 @@ Gateway er den siste brukbare adressen i hvert subnett (ruterens sub-interface).
 
 ## Filer
 
+**M2 (VLAN, trunk, ROAS)**
 - `zero-trust-iot-lab-m2.pkt`: Packet Tracer-lab etter M2
 - `sw1-running-config-m2.txt`, `r1-running-config-m2.txt`: konfigurasjon
-- `sw1-vlan-brief-m2.txt`: VLAN-oversikt
-- `m2-ping-*.png`: baseline-tester før ACL
+- `sw1-vlan-brief.txt`: VLAN-oversikt
+- `pingPC3.png`, `pingS1.png`, `pingGateway10.png`: baseline-tester før ACL
+
+**M4 (ACL)**
+- `zero-trust-iot-lab-m4-acl.pkt`: Packet Tracer-lab etter ACL
+- `r1-running-config-m4-acl.txt`: konfigurasjon (SW1 er uendret siden M2)
+- `m4-ping-*.png`: tester etter ACL
+- `m4-show-access-lists.png`: treff-tellere som viser at ACL-ene stopper trafikk
 
 ## Testmatrise
 
