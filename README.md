@@ -30,6 +30,10 @@ Gateway er den siste brukbare adressen i hvert subnett (ruterens sub-interface).
 - `m4-ping-*.png`: tester etter ACL
 - `m4-show-access-lists.png`: treff-tellere som viser at ACL-ene stopper trafikk
 
+**M3 (MQTT)**
+- `zero-trust-iot-lab-m3-mqtt.pkt`: Packet Tracer-lab med MQTT-broker (S1) og klienter (PC3 publiserer, PC1 abonnerer)
+- `m3-*.png`: Simulation Mode, Event Log og `show access-lists` med treff på port 1883
+
 ## Testmatrise: baseline før ACL (M2)
 
 | Kilde | Mål | Tjeneste | Forventet | Faktisk | Kommentar |
@@ -65,5 +69,5 @@ To extended ACL-er på R1, begge inbound på sitt eget sub-interface (nær kilde
 | PC3 (IoT) | Gateway 192.168.100.126 | ICMP | Blokkert | Blokkert | Samme, enheter kan ikke teste egen gateway |
 | PC5 (DMZ) | PC1 (kontor) | ICMP | Blokkert (svaret stoppes) | Blokkert (tidsavbrudd) | Stateless ACL: forespørselen kommer fram, svaret stoppes av KONTOR_IN. Gir tidsavbrudd, ikke «unreachable» |
 | PC3 (IoT) | PC4 (IoT) | ICMP | OK | OK | TTL=128 (ikke 127): trafikken går via switchen og ikke via ruteren, så ACL-ene ser den ikke |
-| PC3 (IoT) | S1 (DMZ) | TCP 1883 (MQTT) | Tillat | Ikke testet | Krever kjørende MQTT-broker på S1 |
-| PC1 (kontor) | S1 (DMZ) | TCP 1883 (MQTT) | Tillat | Ikke testet | Krever kjørende MQTT-broker på S1 |
+| PC3 (IoT) | S1 (DMZ) | TCP 1883 (MQTT) | Tillat | Tillatt | Tilkobling og publish fungerer gjennom IoT_IN. Brukernavn og passord sendes i klartekst |
+| PC1 (kontor) | S1 (DMZ) | TCP 1883 (MQTT) | Tillat | Tillatt | Abonnerer på hus/temp og mottar meldingen fra PC3 via brokeren |
